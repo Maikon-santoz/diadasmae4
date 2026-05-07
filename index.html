@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ÉCLAT | A Arte da Renovação</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@200;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #96061ee8;
+            --gold-gradient: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            --gold: #bf953f;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body, html {
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden; /* Proíbe balançar para os lados */
+    overflow-y: auto;   /* LIBERA a rolagem para cima e para baixo */
+    background-color: var(--black);
+}
+
+        /* --- SPLASH SCREEN --- */
+        #splash {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--black);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 1s ease-out, visibility 1s;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .btn-abrir {
+            padding: 15px 40px;
+            border: 1px solid var(--gold);
+            background: transparent;
+            color: var(--gold);
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            opacity:0;
+            transform:translateY(10px);
+            transition:all 1s ease;
+        }
+        .btn-abrir.show{ opacity:1; transform:translateY(0); }
+
+        /* --- CONTEÚDO PRINCIPAL --- */
+        #main-content {
+            opacity: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: opacity 2s ease-in;
+        }
+
+        #canvas-gold {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        header {
+            width: 100%;
+            text-align: center;
+            padding-top: 45vh;
+            z-index: 10;
+            transition: all 1.8s cubic-bezier(0.23, 1, 0.32, 1), transform 1.8s ease;
+        }
+
+        header.mini-topo {
+            padding-top: 20px;
+            transform: scale(0.6);
+        }
+
+        .logo-eclat {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #bf953f, #fcf6ba, #ffffff, #fcf6ba, #b38728, #aa771c);
+            background-size: 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 8px;
+            opacity: 0;
+            filter: blur(8px);
+            animation: brilhoLogo 12s linear infinite;
+            transform-style: preserve-3d;
+        }
+
+        .subtitle{
+            font-size:0.65rem;
+            letter-spacing:6px;
+            color:var(--gold);
+            margin-top:12px;
+            text-transform:uppercase;
+            opacity:0.9;
+        }
+
+        /* --- CARROSSEL --- */
+        .carousel-container {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            overflow: hidden;
+            z-index: 5;
+            position: relative;
+            opacity: 0;
+            transform: scale(0.7);
+            transition: opacity 1.5s ease, transform 1.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .carousel-container.show-zoom { opacity: 1; transform: scale(1); }
+
+        .carousel-track {
+            display: flex;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            height: 70%; 
+            width: 100%;
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .slide img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius:10px;
+            box-shadow: 0 0 20px rgba(191,149,63,0.4), 0 20px 50px rgba(0,0,0,0.9);
+            transition: transform 6s ease;
+        }
+
+        .slide.active img { transform: scale(1.05); }
+
+        /* --- AJUSTE MOBILE (O QUE VOCÊ PEDIU) --- */
+        @media (max-width: 768px) {
+            header.mini-topo { padding-top: 10px; }
+            .logo-eclat { font-size: 2.2rem; letter-spacing: 5px; }
+            
+            .carousel-track {
+                height: 85%; /* Aumenta o carrossel no celular */
+            }
+            .slide { padding: 10px; }
+            .slide img {
+                object-fit: cover; /* Faz a foto preencher melhor o espaço */
+                width: 90%;
+                height: 95%;
+            }
+            .mensagem-final /*{ padding: 20px 10px; }*/
+            {
+    padding-bottom: 150px; /* Isso cria um 'respiro' lá embaixo */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px; /* Espaço entre a frase e o Feliz Páscoa */
+}
+
+        }
+
+        /* --- RODAPÉ E ANIMAÇÕES --- */
+        footer {
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .audio-player { display: flex; align-items: center; gap: 15px; cursor: pointer; }
+        .player-text { font-size: 0.6rem; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; }
+        
+        .visualizer { display: flex; align-items: flex-end; gap: 3px; height: 15px; }
+        .bar { width: 2px; background: var(--gold); height: 20%; }
+        .playing .bar { animation: bounce 0.8s ease-in-out infinite alternate; }
+        .bar:nth-child(2) { animation-delay: 0.2s; }
+        .bar:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce { 0% { height: 20%; } 100% { height: 100%; } }
+        @keyframes brilhoLogo { 0%{background-position:-200%;} 100%{background-position:200%;} }
+
+        .hidden { opacity: 0; visibility: hidden; }
+        .texto-splash{ max-width:320px; text-align:center; margin-bottom:30px; }
+        .texto-splash .linha{ opacity:0; transform:translateY(10px); transition: all 1.5s ease; }
+        .texto-splash .linha.show{ opacity:1; transform:translateY(0); }
+
+        .mensagem-final{ text-align:center; padding:20px; z-index: 10; color:#aa771c}
+        
+        .linha-final{ font-family:'Playfair Display', serif; font-size:0.9rem; color:#fff; opacity:0.9; }
+        .feliz-pascoa{
+            font-family:'Playfair Display', serif;
+            font-size:1.4rem;
+            margin-top:10px;
+            background: var(--gold-gradient);
+            background-size:300%;
+            -webkit-background-clip:text;
+            -webkit-text-fill-color:transparent;
+            animation: brilhoOuro 6s linear infinite;
+        }
+        @keyframes brilhoOuro{ 0%{ background-position:0%; } 100%{ background-position:300%; } }
+        /* Para Chrome, Safari e Opera  teste de rolagem*/
+body::-webkit-scrollbar {
+    display: none;
+}
+
+/* Para Firefox e IE/Edge */
+body {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+    overflow-y: scroll; /* Permite a rolagem vertical */
+    overflow-x: hidden; /* Garante que não balance para os lados */
+}
+/*rolagem pode apaga se der ruim*/
+/* Estado inicial: Escondido, um pouco abaixo e transparente */
+.revelar {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1s ease-out; /* Velocidade da animação */
+}
+
+.linha{
+    color: white;
+}
+
+/* Estado final: Quando o JavaScript der o comando de 'aparecer' */
+.revelar.ativo {
+    opacity: 1;
+    transform: translateY(0);
+}
+    </style>
+</head>
+<body>
+
+    <div id="splash">
+        <div class="texto-splash">
+             
+<p class="linha">MÃE</p>
+<p class="linha">Deus, ao criar a mulher,</p>
+<p class="linha">reservou-lhe um dom especial,</p>
+<p class="linha">deu-lhe a força do universo</p>
+<p class="linha"> e um amor celestial.</p>
+<p class="linha">Fez dela o berço da vida</p>
+<p class="linha">a fonte de todo carinho,</p>
+<p class="linha">a mão que guia e sustenta</p>
+<p class="linha">no longo e incerto caminho</p>
+<p class="linha">Mãe é luz que ilumina</p>
+<p class="linha">mesmo na escuridão</p>
+<p class="linha"> é o porto mais seguro,</p>
+<p class="linha">é a voz do coração.</p>
+<p class="linha">Ela entende o silêncio,</p>
+<p class="linha">decifra todo olhar,</p>
+<p class="linha">tem o remédio que cura</p>
+<p class="linha">só no jeito de abraçar.</p>
+<p class="linha">Por isso, neste dia,</p>
+<p class="linha">queremos agradecer,</p>
+<p class="linha">por esse anjo que Deus</p>
+<p class="linha">nos deu para nos proteger.</p>
+<p class="linha">(Paulo Bressa)</p>
+
+
+
+        </div>
+        <button class="btn-abrir">ABRIR EXPERIÊNCIA</button>
+    </div>
+
+    <div id="main-content">
+        <canvas id="canvas-gold"></canvas>
+
+        <header>
+            <h1 class="logo-eclat">ÉCLAT</h1>
+            <p class="subtitle">O sabor que transforma momentos.</p>
+        </header>
+
+        <div class="carousel-container" id="swipe-zone">
+            <div class="carousel-track" id="track">
+                <div class="slide active"><img src="assets/foto1.jpeg"></div>
+                
+                <div class="slide"><img src="assets/foto2.jpeg"></div>
+                <div class="slide"><img src="assets/foto3.jpeg"></div>
+                <div class="slide"><img src="assets/foto4.jpeg"></div>
+                <div class="slide"><img src="assets/foto3.jpeg"></div>
+                 
+                
+                
+                
+            </div>
+        </div>
+
+        <div class="mensagem-final">
+           <p class="mensagem-pascoa revelar">Mil vezes sim para nossa história..e o mais lindo <b>"SIM"</b> foi te ver virar mãe</p>
+<h2 class="feliz-pascoa revelar">Feliz dia das Mães ✨</h2>
+        </div>
+
+        <footer>
+            <div class="audio-player" id="audio-toggle">
+                <div class="visualizer" id="viz">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+                <span class="player-text" id="player-status">Nossa música</span>
+            </div>
+        </footer>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="assets/musica.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const music = document.getElementById('bg-music');
+        const splash = document.getElementById('splash');
+        const mainContent = document.getElementById('main-content');
+        const playerStatus = document.getElementById('player-status');
+        const viz = document.getElementById('viz');
+
+        function iniciarExperiencia() {
+            splash.classList.add('hidden');
+            mainContent.style.opacity = "1";
+            music.volume = 0;
+            music.play().catch(()=>{});
+            let vol = 0;
+            const fadeIn = setInterval(() => {
+                if (vol < 0.5) { vol += 0.05; music.volume = vol; } 
+                else { clearInterval(fadeIn); }
+            }, 200);
+
+            startParticles();
+            viz.classList.add('playing');
+
+            setTimeout(() => {
+                const logo = document.querySelector(".logo-eclat");
+                logo.style.opacity = "1";
+                logo.style.filter = "blur(0)";
+            }, 600);
+
+            setTimeout(() => {
+                document.querySelector("header").classList.add("mini-topo");
+            }, 2500);
+
+            setTimeout(() => {
+                document.getElementById("swipe-zone").classList.add("show-zoom");
+                startCarousel();
+            }, 3000);
+        }
+
+        document.getElementById('audio-toggle').addEventListener('click', () => {
+            if (music.paused) {
+                music.play();
+                playerStatus.innerText = "Nossa música";
+                viz.classList.add('playing');
+            } else {
+                music.pause();
+                playerStatus.innerText = "Tocar música";
+                viz.classList.remove('playing');
+            }
+        });
+
+        const canvas = document.getElementById('canvas-gold');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function startParticles() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            class Flake {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height - canvas.height;
+                    this.size = Math.random() * 8 + 4;
+                    this.speed = Math.random() * 1 + 0.5;
+                    this.angle = Math.random() * 360;
+                    this.spin = Math.random() * 2 - 1;
+                }
+                update() {
+                    this.y += this.speed;
+                    this.angle += this.spin;
+                    if (this.y > canvas.height) this.y = -20;
+                }
+                draw() {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.angle * Math.PI / 180);
+                    ctx.fillStyle = "#bf953f";
+                    ctx.beginPath();
+                    ctx.moveTo(0,0);
+                    ctx.lineTo(this.size, this.size/2);
+                    ctx.lineTo(this.size/2, this.size);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+            for(let i=0; i<30; i++) particles.push(new Flake());
+            function animate() {
+                ctx.clearRect(0,0, canvas.width, canvas.height);
+                particles.forEach(p => { p.update(); p.draw(); });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        const track = document.getElementById('track');
+        let index = 0;
+        const slides = document.querySelectorAll('.slide');
+
+        function startCarousel() {
+            setInterval(() => {
+                index = (index + 1) % slides.length;
+                updateCarousel();
+            }, 4000);
+        }
+
+        function updateCarousel() {
+            slides.forEach(slide => slide.classList.remove("active"));
+            slides[index].classList.add("active");
+            track.style.transform = `translateX(-${index * 100}%)`;
+        }
+
+        let touchStartX = 0;
+        const swipeZone = document.getElementById('swipe-zone');
+        swipeZone.addEventListener('touchstart', e => touchStartX = e.touches[0].clientX);
+        swipeZone.addEventListener('touchend', e => {
+            let touchEndX = e.changedTouches[0].clientX;
+            if (touchStartX - touchEndX > 50) index = (index + 1) % slides.length;
+            else if (touchEndX - touchStartX > 50) index = (index - 1 + slides.length) % slides.length;
+            updateCarousel();
+        });
+
+        const linhas = document.querySelectorAll(".linha");
+        const botao = document.querySelector(".btn-abrir");
+        linhas.forEach((linha, idx) => {
+            setTimeout(() => {
+                linha.classList.add("show");
+                if(idx === linhas.length - 1) setTimeout(()=> botao.classList.add("show"), 1000);
+            }, idx * 1200);
+        });
+  /*      window.addEventListener('load', () => {
+            const linhas = document.querySelectorAll(".linha");
+            const botao = document.querySelector(".btn-abrir");
+            
+            setTimeout(() => {
+                linhas.forEach((linha, idx) => {
+                    setTimeout(() => {
+                        linha.classList.add("show");
+                        if(idx === linhas.length - 1) {
+                            setTimeout(() => botao.classList.add("show"), 1000);
+                        }
+                    }, idx * 1200);
+                });
+            }, 300); 
+        }); */
+
+        botao.addEventListener("click", () => {
+            if ("vibrate" in navigator) navigator.vibrate(50);
+            iniciarExperiencia();
+        });
+
+        window.addEventListener("deviceorientation", (event) => {
+            const logo = document.querySelector(".logo-eclat");
+            const rotateY = event.gamma / 6;
+            const rotateX = (event.beta - 45) / 6;
+            logo.style.transform = `rotateY(${rotateY}deg) rotateX(${rotateX}deg)`;
+        });
+
+        window.addEventListener("resize", () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        const observador = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('ativo');
+        }
+    });
+}, { threshold: 0.1 }); // Começa a animação quando 10% do texto aparece
+
+// Seleciona tudo que tem a classe 'revelar' e começa a vigiar
+document.querySelectorAll('.revelar').forEach((elemento) => {
+    observador.observe(elemento);
+});
+    </script>
+</body>
+</html>
